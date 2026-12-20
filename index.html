@@ -71,8 +71,10 @@ button.pl:hover{background:var(--ac2)}
 button[aria-pressed=true].s{background:var(--ac2);color:var(--ac);border-color:var(--ac)}
 button:disabled{opacity:.45;cursor:default}
 :root{--hl:#e6dcff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hl:#41306b}}:root[data-theme="dark"]{--hl:#41306b}
-@page{size:landscape;margin:10mm}
-@media print{header,nav,.noprint,.toast{display:none!important}body{background:#fff}.card{border:0;padding:4px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:A4 landscape;margin:10mm}
+.pl{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pl.over{outline:2px dashed var(--ac);outline-offset:1px}.fol{font-size:12.5px}
+.vt td,.vt th{padding:5px 8px}.dg li{margin:4px 0}.mx td,.mx th{padding:3px 5px;text-align:center;font-size:12px}.mx td.f{color:var(--mu)}.mx td.w{background:var(--wk)}.mx th:first-child,.mx td:first-child{text-align:left;position:sticky;left:0;background:var(--sf)}
+@media print{html:root:root:root{color-scheme:light;--bg:#fff;--sf:#fff;--tx:#000;--mu:#444;--ln:#bbb;--ac:#1f4e78;--ac2:#e4edf6;--wk:#fff4dc;--hl:#e6dcf5;--bad:#b3261e;--badbg:#fdeceb;--ok:#1d6b3a}header,nav,.noprint,.toast,select,details>summary{display:none!important}body{background:#fff}.card{border:0;padding:4px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -89,11 +91,11 @@ const DIAS=['Domingo','Segunda','Terca','Quarta','Quinta','Sexta','Sabado'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const KEY='escala-plantoes-v1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S={cfg:{mes:'2026-11',hs:30,hm:120,maxfs:1,pr:5,desc:12},func:[],un:{},sel:0,res:null,tab:'equipe',erro:'',modo:'cal',fix:{},hol:{},prev:{},pares:[],saved:{},ver:'',trava:false,busy:''};
+let S={cfg:{mes:'2026-11',hs:30,hm:120,maxfs:1,pr:5,desc:12},func:[],un:{},sel:0,res:null,tab:'equipe',erro:'',modo:'cal',fix:{},hol:{},prev:{},pares:[],saved:{},versoes:{},ver:'',trava:false,busy:''};
 try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.func)S=Object.assign(S,o,{res:null,erro:''});}}catch(e){}
-S.cfg=Object.assign({hm:120,maxfs:1,pr:5,desc:12},S.cfg);S.hol=S.hol||{};S.prev=S.prev||{};S.pares=S.pares||[];S.saved=S.saved||{};
+S.cfg=Object.assign({hm:120,maxfs:1,pr:5,desc:12},S.cfg);S.hol=S.hol||{};S.prev=S.prev||{};S.pares=S.pares||[];S.saved=S.saved||{};S.versoes=S.versoes||{};
 if(!S.func.length)for(let i=1;i<=8;i++)S.func.push({nome:'Funcionario '+i,ativo:true,peso:1,horas:0});
-function save(){try{localStorage.setItem(KEY,JSON.stringify({cfg:S.cfg,func:S.func,un:S.un,sel:S.sel,tab:S.tab,fix:S.fix,hol:S.hol,prev:S.prev,pares:S.pares,saved:S.saved}));document.getElementById('saved').textContent='Salvo neste navegador';}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cfg:S.cfg,func:S.func,un:S.un,sel:S.sel,tab:S.tab,fix:S.fix,hol:S.hol,prev:S.prev,pares:S.pares,saved:S.saved,versoes:S.versoes}));document.getElementById('saved').textContent='Salvo neste navegador';}catch(e){}}
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const isFds=d=>[5,6,0].includes(d.getDay())||((S.hol||{})[key(d)]!==undefined);
 const blocoFds=d=>{const c=new Date(d);if(c.getDay()===6)c.setDate(c.getDate()-1);if(c.getDay()===0)c.setDate(c.getDate()-2);return key(c)};
@@ -359,14 +361,14 @@ function vCal(r){
   const by={};r.linhas.forEach(l=>{(by[l.data.getDate()]=by[l.data.getDate()]||[]).push(l)});SUGC={};
   const pl=(l,k)=>{const n=k?l.b:l.a,mm=k?l.mb:l.ma,e=k?l.eb:l.ea,lk=k?l.kb:l.ka,cs=(l.cf||[]).filter(c=>c.n===n),
     cl=cs.some(c=>c.hard)?'cf':cs.length?'cs':'',sl=S.pick&&S.pick.i===l.idx&&S.pick.k===k?'sel':'',sg=S.pick&&!sl?sugest(l.idx,k):'',
-    vv=S.ver?(n===S.ver?'hi':'dim'):'',st=n==='SEM COBERTURA'?'':'border-left:3px solid '+cor(n)+';';
-    return `<button class="pl ${n==='SEM COBERTURA'?'x':''} ${mm?'m':''} ${cl} ${sl} ${sg} ${vv}" style="${st}" data-sw="${l.idx}:${k}" title="${esc(n+(cs.length?' — '+cs.map(c=>c.msg).join('; '):''))}">${lk?'🔒 ':''}${mm?'📌 ':''}${e?'✏️ ':''}${esc(n)}</button>`};
+    vv='',st=n==='SEM COBERTURA'?'':'border-left:3px solid '+cor(n)+';';
+    return `<button class="pl ${n==='SEM COBERTURA'?'x':''} ${mm?'m':''} ${cl} ${sl} ${sg} ${vv}" style="${st}" data-sw="${l.idx}:${k}" draggable="${!S.trava&&FINE}" title="${esc(n==='SEM COBERTURA'?diagTexto(l.idx):n+(cs.length?' — '+cs.map(c=>c.msg).join('; '):''))}">${lk?'🔒 ':''}${mm?'📌 ':''}${e?'✏️ ':''}${esc(n)}</button>`};
   const largo=[0,0,0,0,0,1,1];r.linhas.forEach(l=>{if(l.t==='Diurno')largo[(l.data.getDay()+6)%7]=1;});
   const cols=largo.map(w=>w?'minmax(0,1.7fr)':'minmax(0,1fr)').join(' ');
   let h=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<b class="hd">${x}</b>`).join('');
   for(let i=0;i<ini;i++)h+='<span class="em"></span>';
-  for(let d=1;d<=total;d++){const ls=by[d]||[],fds=ls[0]&&ls[0].fds,hol=ls[0]&&isHol(ls[0].data),bad=ls.some(l=>!l.ok||(l.cf||[]).some(c=>c.hard));
-    h+=`<div class="cd ${fds?'wk':''} ${hol?'hol':''} ${bad?'bad':''}"><div class="dn"><b>${d}</b>${hol?`<span class="hn" title="${esc(holNome(ls[0].data))}">★ ${esc(holNome(ls[0].data))}</span>`:''}<span class="dw">${ls[0]?ls[0].dia:''}</span></div><div class="shs">${ls.map(l=>`<div class="sh"><i title="${l.hr}">${l.t[0]}</i><div>${pl(l,0)}</div></div>`).join('')}</div></div>`;}
+  for(let d=1;d<=total;d++){const ls=by[d]||[],lsv=S.ver?ls.filter(l=>l.a===S.ver||l.b===S.ver):ls,fds=ls[0]&&ls[0].fds,hol=ls[0]&&isHol(ls[0].data),bad=ls.some(l=>!l.ok||(l.cf||[]).some(c=>c.hard));
+    h+=`<div class="cd ${fds?'wk':''} ${hol?'hol':''} ${bad?'bad':''}"><div class="dn"><b>${d}</b>${hol?`<span class="hn" title="${esc(holNome(ls[0].data))}">★ ${esc(holNome(ls[0].data))}</span>`:''}<span class="dw">${ls[0]?ls[0].dia:''}</span></div><div class="shs">${S.ver&&!lsv.length?'<span class="mu fol">Folga</span>':lsv.map(l=>`<div class="sh"><i title="${l.hr}">${l.t[0]}</i><div>${pl(l,0)}</div></div>`).join('')}</div></div>`;}
   return `<p class="leg noprint">D = diurno 07:00–19:00 · N = noturno 19:00–07:00. Amarelo = fim de semana, roxo = feriado, vermelho = sem cobertura ou conflito. 📌 fixo, ✏️ alterado, 🔒 travado. Para trocar, clique numa pessoa e depois em outra: verde = troca sem conflito, vermelho = fere regra.</p><div class="cal" style="--cols:${cols}">${h}</div>`}
 function distFds(r){
   const todas=['Sex N','Sáb D','Sáb N','Dom D','Dom N','Feriado D','Feriado N'],tot=[0,0,0,0,0,0,0];
@@ -387,16 +389,16 @@ function vEscala(){
   const sel=(l,k)=>{const v=k?l.b:l.a;return `<select data-ed="${l.idx}:${k}" aria-label="Funcionário ${k+1}"><option value="SEM COBERTURA">— sem cobertura —</option>${nomes.map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`};
   const duros=r.conf.filter(c=>c.hard),leves=r.conf.filter(c=>!c.hard);
   const lst=a=>'<ul>'+a.map(c=>`<li>${esc(c.msg)}</li>`).join('')+'</ul>';
-  return `${r.toast?`<div class="toast ${r.toast.hard?'no':'ok'} noprint" role="alert">${esc(r.toast.txt)}</div>`:''}${busy}<div class="card"><div class="row" style="justify-content:space-between"><h2>${r.titulo}</h2>
+  return `${r.toast?`<div class="toast ${r.toast.hard?'no':'ok'} noprint" role="alert">${esc(r.toast.txt)}</div>`:''}${busy}<div class="card"><div class="row" style="justify-content:space-between"><h2>${r.titulo}${S.ver?' — '+esc(S.ver):''}</h2>
 <div class="row noprint"><button class="s" data-modo="cal" aria-pressed="${S.modo!=='tab'}">Calendário</button><button class="s" data-modo="tab" aria-pressed="${S.modo==='tab'}">Tabela</button>
 <select id="ver" aria-label="Ver pessoa"><option value="">Ver: todos</option>${nomes.map(n=>`<option ${n===S.ver?'selected':''} value="${esc(n)}">${esc(n)}</option>`).join('')}</select></div></div>
 <div class="row noprint" style="margin-bottom:10px"><button class="s" data-act="trava" aria-pressed="${!!S.trava}">🔒 Modo travar</button><button class="s" data-act="regerar">Gerar/atualizar mantendo travados</button><button class="s" data-act="fix">Corrigir conflitos</button><button class="s" data-act="undo" ${S.hist&&S.hist.length?'':'disabled'}>Desfazer</button>
-<button class="s" data-act="ics" title="Escolha uma pessoa em Ver para exportar só os plantões dela">Baixar agenda (.ics)</button><button class="s" data-act="print">Imprimir / PDF</button></div>
+<button class="s" data-act="ics">${S.ver?'Baixar agenda (.ics)':'Baixar agendas (.ics de cada um, ZIP)'}</button><button class="s" data-act="xlsx">Excel (.xlsx)</button><button class="s" data-act="pdf">PDF (A4 paisagem)</button><button class="s" data-act="svver" title="Guarda a escala atual com o nome digitado em Versões">Salvar versão</button></div>
 <p class="${falta?'no':'ok'} tag">${falta?falta+' turno(s) sem cobertura completa':'Todos os turnos cobertos'}</p>
 <div class="noprint">${duros.length?`<div class="no"><b>${duros.length} regra(s) flexibilizada(s) para não deixar turno sem cobertura:</b>${lst(duros)}</div>`:''}${leves.length?`<details class="mu"><summary>${leves.length} aviso(s) leve(s)</summary>${lst(leves)}</details>`:''}</div>
 <div class="chips">${r.resumo.map(x=>{const den=(x.np?x.np*12:x.cap)||1;return `<div class="chip" style="border-left:4px solid ${cor(x.n)}">${esc(x.n)}<b>${x.pl} plantões</b><span class="mu">${x.h} h (máx. ${x.cap}) · ${x.pf} em fim de semana${x.np?' · meta '+x.np:''}</span><div class="bar"><i style="width:${Math.min(100,x.h/den*100)}%;background:${x.h>den?'var(--bad)':'var(--ac)'}"></i></div></div>`}).join('')}</div></div>
-${distFds(r)}${S.modo==='tab'?'':vCal(r)}<div class="card tw" ${S.modo==='tab'?'':'hidden'}><table><tr><th>Data</th><th>Dia</th><th>Turno</th><th>Horário</th><th>Funcionário</th><th>Status</th></tr>
-${r.linhas.map(l=>{const ch=(l.cf||[]).some(c=>c.hard);return `<tr class="${l.ok&&!ch?(isHol(l.data)?'hol':l.fds?'wk':''):'bad'}"><td>${pad(l.data.getDate())}/${pad(l.data.getMonth()+1)}/${l.data.getFullYear()}</td><td>${l.dia}</td><td>${l.t}</td><td>${l.hr}</td><td>${l.ma?'📌 ':''}${sel(l,0)}</td><td>${ch?'REGRA FLEXIBILIZADA':l.ok?'OK':'ATENÇÃO'}</td></tr>`}).join('')}</table></div>`}
+${diagBloco(r)}${distFds(r)}${S.modo==='tab'?'':vCal(r)+matriz(r)}<div class="card tw" ${S.modo==='tab'?'':'hidden'}><table><tr><th>Data</th><th>Dia</th><th>Turno</th><th>Horário</th><th>Funcionário</th><th>Status</th></tr>
+${r.linhas.filter(l=>!S.ver||l.a===S.ver||l.b===S.ver).map(l=>{const ch=(l.cf||[]).some(c=>c.hard);return `<tr class="${l.ok&&!ch?(isHol(l.data)?'hol':l.fds?'wk':''):'bad'}"><td>${pad(l.data.getDate())}/${pad(l.data.getMonth()+1)}/${l.data.getFullYear()}</td><td>${l.dia}</td><td>${l.t}</td><td>${l.hr}</td><td>${l.ma?'📌 ':''}${sel(l,0)}</td><td>${ch?'REGRA FLEXIBILIZADA':l.ok?'OK':'ATENÇÃO'}</td></tr>`}).join('')}</table></div>${vVersoes()}`}
 
 function esqueleto(ano,mes){const total=new Date(ano,mes,0).getDate(),L=[];
   for(let dia=1;dia<=total;dia++){const data=new Date(ano,mes-1,dia),ds=data.getDay();
@@ -436,7 +438,7 @@ const titulo=()=>{const [a,m]=S.cfg.mes.split('-').map(Number);return 'Escala de
 const nUnc=r=>r.linhas.reduce((a,l)=>a+(l.a==='SEM COBERTURA'),0);
 const nProb=r=>r.conf.filter(c=>c.hard).length+nUnc(r);
 function mesclar(r,o,soTrava){r.linhas.forEach((l,i)=>{const x=o.linhas[i];[['a','ea','ka'],['b','eb','kb']].forEach(([n,e,k])=>{const same=l[n]===x[n]&&l[n]!=='SEM COBERTURA';l[e]=same&&(!soTrava||x[k])?x[e]:false;l[k]=same?x[k]:false;});});}
-async function rodarGerar(opts,msg,fn){S.busy=msg;view();try{const r=await gerarAsync(opts);S.busy='';fn(r);}catch(e){S.busy='';S.erro='Falha ao gerar: '+(e&&e.message||e);}view();}
+async function rodarGerar(opts,msg,fn){if(S.res)salvarVersao('Automática (antes de gerar)',true);S.busy=msg;view();try{const r=await gerarAsync(opts);S.busy='';fn(r);}catch(e){S.busy='';S.erro='Falha ao gerar: '+(e&&e.message||e);}view();}
 async function corrigir(){const r0=S.res;S.hist=S.hist||[];const antes=nProb(r0);
   if(!antes){r0.toast={hard:false,txt:'Não há conflitos nem turnos descobertos para corrigir.'};view();return;}
   S.busy='Corrigindo conflitos…';view();let melhor=null,mc=antes;
@@ -468,11 +470,123 @@ function construirICS(pessoa){
     const h0=l.t==='Diurno'?7:19,d=l.data,ymd=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()),outros=ns.filter(n=>n!==pessoa);
     out.push('BEGIN:VEVENT','UID:plantao-'+ymd+'-'+l.t[0]+'-'+(pessoa||'todos').replace(/[^A-Za-z0-9]/g,'')+'@escala-plantoes','DTSTAMP:'+stamp,'DTSTART:'+z(d,h0),'DTEND:'+z(d,h0+12),
       'SUMMARY:'+esc2('Plantão '+l.t+' ('+(l.t==='Diurno'?'07h às 19h':'19h às 07h')+')'+(pessoa?'':' - '+ns.join(', '))),
-      'DESCRIPTION:'+esc2('Plantão '+l.t.toLowerCase()+': '+(l.t==='Diurno'?'das 07h às 19h':'das 19h às 07h do dia seguinte')+(pessoa?(outros.length?'\nCom: '+outros.join(', '):'\nSem parceiro escalado'):'\nEquipe: '+ns.join(', '))),
+      'DESCRIPTION:'+esc2('Plantão '+l.t.toLowerCase()+': '+(l.t==='Diurno'?'das 07h às 19h':'das 19h às 07h do dia seguinte')+(pessoa?(outros.length?'\nCom: '+outros.join(', '):''):'\nEquipe: '+ns.join(', '))),
       'TRANSP:OPAQUE','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Plantão em 2 horas','TRIGGER:-PT2H','END:VALARM','END:VEVENT');});
   out.push('END:VCALENDAR');return out.map(fold).join('\r\n')+'\r\n';}
+
+/* ---------- Novidades: ZIP, exportações, diagnóstico, versões, arrastar ---------- */
+const FINE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
+const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const dt=new Date(),dosT=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1),dosD=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate();
+  files.forEach(f=>{const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,c=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,dosT,true);lh.setUint16(12,dosD,true);lh.setUint32(14,c,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,d);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,dosT,true);ch.setUint16(14,dosD,true);ch.setUint32(16,c,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length;});
+  let cs=0;cen.forEach(x=>cs+=x.length);
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'});}
+function baixar(blob,nome){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+const slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const nomesAtivos=()=>S.func.filter(f=>f.ativo&&f.nome.trim()).map(f=>f.nome.trim());
+function exportarICS(){
+  const mes=S.cfg.mes,aviso=(hard,txt)=>{S.res.toast={hard,txt};view();};
+  if(S.ver){const t=construirICS(S.ver);if(t.indexOf('BEGIN:VEVENT')<0)return aviso(true,'Não há plantões para exportar.');
+    baixar(new Blob([t],{type:'text/calendar;charset=utf-8'}),'escala-'+mes+'-'+slug(S.ver)+'.ics');return aviso(false,'Agenda de '+S.ver+' gerada. Abra o arquivo .ics para importar na agenda.');}
+  const fs=[];nomesAtivos().forEach(n=>{const t=construirICS(n);if(t.indexOf('BEGIN:VEVENT')>=0)fs.push({name:'escala-'+mes+'-'+slug(n)+'.ics',data:t});});
+  if(!fs.length)return aviso(true,'Não há plantões para exportar.');
+  baixar(zipStore(fs),'agendas-'+mes+'.zip');aviso(false,'ZIP gerado com '+fs.length+' arquivo(s) .ics, um para cada funcionário.');}
+function colL(n){let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s}
+function xlsxSheet(rows,larg){const x=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>'+larg.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+
+  rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,j)=>{if(v===''||v==null)return '';const ref=colL(j)+(i+1);return typeof v==='number'?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+(i===0?' s="1"':'')+'><is><t xml:space="preserve">'+x(v)+'</t></is></c>';}).join('')+'</row>').join('')+'</sheetData></worksheet>';}
+function exportarXLSX(){
+  const r=S.res,[y,m]=S.cfg.mes.split('-').map(Number),total=new Date(y,m,0).getDate(),nomes=nomesAtivos(),SEM='SEM COBERTURA';
+  const mp={},get=(n,d)=>mp[n+'|'+d]||[];r.linhas.forEach(l=>[l.a,l.b].forEach(n=>{if(n&&n!==SEM)(mp[n+'|'+l.data.getDate()]=mp[n+'|'+l.data.getDate()]||[]).push(l.t[0]);}));
+  const s1=[['Data','Dia','Diurno (07:00-19:00)','Noturno (19:00-07:00)']];
+  for(let d=1;d<=total;d++){const ls=r.linhas.filter(l=>l.data.getDate()===d),dt=new Date(y,m-1,d),f=t=>{const l=ls.find(x=>x.t===t);return l?(l.a===SEM?'SEM COBERTURA':l.a):'—';};
+    s1.push([pad(d)+'/'+pad(m)+'/'+y,DIAS[dt.getDay()]+(isHol(dt)?' (feriado)':''),f('Diurno'),f('Noturno')]);}
+  const s2=[['Funcionário'].concat(Array.from({length:total},(_,i)=>(i+1)+' '+DIAS[new Date(y,m-1,i+1).getDay()].slice(0,3)))];
+  nomes.forEach(n=>s2.push([n].concat(Array.from({length:total},(_,i)=>{const a=get(n,i+1);return a.length?a.sort().join('+'):'Folga';}))));
+  const s3=[['Funcionário','Plantões','Horas','Máx. horas','Em fim de semana','Sex N','Sáb D','Sáb N','Dom D','Dom N','Feriado D','Feriado N','Sábados de folga','Domingos de folga','Maior sequência de dias']];
+  r.resumo.forEach(x=>{let sf=0,df=0,seq=0,mx=0;for(let d=1;d<=total;d++){const w=get(x.n,d).length>0,dw=new Date(y,m-1,d).getDay();if(w){seq++;mx=Math.max(mx,seq);}else{seq=0;if(dw===6)sf++;if(dw===0)df++;}}
+    s3.push([x.n,x.pl,x.h,x.cap].concat([x.pf],(x.ct||[0,0,0,0,0,0,0]),[sf,df,mx]));});
+  const sh=[['Escala',s1,[12,16,24,24]],['Por funcionário',s2,[18].concat(Array(total).fill(8))],['Resumo',s3,[18,10,8,11,16,8,8,8,8,8,11,11,16,18,22]]];
+  const ns='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const files=[
+    {name:'[Content_Types].xml',data:hd+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sh.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'},
+    {name:'_rels/.rels',data:hd+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:hd+'<workbook '+ns+' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sh.map((s,i)=>'<sheet name="'+s[0]+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:hd+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sh.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sh.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:hd+'<styleSheet '+ns+'><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
+  ].concat(sh.map((s,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:xlsxSheet(s[1],s[2])})));
+  const blob=zipStore(files);baixar(new Blob([blob],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'escala-'+S.cfg.mes+'.xlsx');
+  S.res.toast={hard:false,txt:'Planilha Excel gerada com as abas Escala, Por funcionário e Resumo (todos os funcionários).'};view();}
+/* diagnóstico */
+function diagVaga(i){
+  const r=S.res,l=r.linhas[i],MAXFS=Math.max(1,S.cfg.maxfs||1),DESC=Math.max(12,Number(S.cfg.desc)||12),dk=key(l.data);
+  const st=x=>Date.UTC(x.data.getFullYear(),x.data.getMonth(),x.data.getDate())/36e5+(x.t==='Diurno'?7:19),dia=x=>Math.round(Date.UTC(x.data.getFullYear(),x.data.getMonth(),x.data.getDate())/864e5);
+  const pess=[],livres=[];
+  S.func.filter(f=>f.ativo&&f.nome.trim()).forEach(f=>{const n=f.nome.trim(),mine=r.linhas.filter(x=>x.idx!==i&&(x.a===n||x.b===n)),why=[],un=new Set(S.un[n]||[]);
+    if(l.a===n||l.b===n)why.push(['já está neste turno','']);
+    if(un.has(dk)||un.has(dk+'|'+l.t[0]))why.push(['indisponível neste '+(un.has(dk)?'dia':'turno'),'liberar '+n+' neste dia em Indisponibilidades']);
+    const cap=Math.floor((f.horas>0?f.horas:(S.cfg.hm>0?S.cfg.hm:120))/12);
+    if(mine.length>=cap)why.push(['limite de horas ('+mine.length*12+' h de '+cap*12+' h)','aumentar o limite de horas de '+n]);
+    if(l.fds){const bk=blocoFds(l.data),q=mine.filter(x=>x.fds&&blocoFds(x.data)===bk).length;
+      if(q>=MAXFS)why.push(['limite de fim de semana ('+q+' de '+MAXFS+')','aumentar o limite de fim de semana em Regras']);
+      if(mine.some(x=>x.fds&&Math.abs(dia(x)-dia(l))===1))why.push(['dias seguidos no fim de semana','trocar a pessoa do dia vizinho']);}
+    if(mine.some(x=>Math.abs(st(x)-st(l))-12<DESC))why.push(['sem descanso mínimo de '+DESC+' h','reduzir o descanso mínimo em Regras ou trocar o turno vizinho de '+n]);
+    pess.push({n,why});if(!why.length)livres.push(n);});
+  let sug='';
+  if(livres.length)sug=livres.join(', ')+(livres.length>1?' podem':' pode')+' assumir sem violar regra: atribua manualmente na aba Tabela.';
+  else{const b=pess.slice().sort((x,y)=>x.why.length-y.why.length)[0];if(b&&b.why.length)sug='Mais fácil de resolver: '+b.n+' ('+b.why.map(w=>w[0]).join('; ')+'). Sugestão: '+(b.why.map(w=>w[1]).filter(Boolean).join(' ou ')||'ajustar as regras')+'.';}
+  return{pess,livres,sug};}
+function diagTexto(i){const d=diagVaga(i);return 'Vaga sem cobertura. '+d.pess.map(p=>p.n+': '+(p.why.length?p.why.map(w=>w[0]).join(', '):'livre')).join(' | ')+' — '+d.sug;}
+function diagBloco(r){const v=r.linhas.filter(l=>!l.ok);if(!v.length)return '';
+  return `<div class="card noprint dg"><h2>Diagnóstico</h2><p class="mu">Por que cada vaga vazia não foi preenchida.</p>${v.map(l=>{const d=diagVaga(l.idx);
+    return `<details open><summary><b>${pad(l.data.getDate())}/${pad(l.data.getMonth()+1)} · ${l.dia} · ${l.t}</b></summary><ul>${d.pess.map(p=>`<li><b>${esc(p.n)}</b>: ${p.why.length?esc(p.why.map(w=>w[0]).join('; ')):'<span class="ok">livre</span>'}</li>`).join('')}</ul><p class="${d.livres.length?'ok':'no'} tag">${esc(d.sug)}</p></details>`}).join('')}</div>`;}
+/* matriz por funcionário */
+function matriz(r){const [y,m]=S.cfg.mes.split('-').map(Number),total=new Date(y,m,0).getDate(),nomes=nomesAtivos().filter(n=>!S.ver||n===S.ver),mp={};
+  r.linhas.forEach(l=>[l.a,l.b].forEach(n=>{if(n&&n!=='SEM COBERTURA')(mp[n+'|'+l.data.getDate()]=mp[n+'|'+l.data.getDate()]||[]).push(l.t[0]);}));
+  const dias=Array.from({length:total},(_,i)=>i+1);
+  return `<details class="card tw noprint"><summary><b>Por funcionário</b></summary><table class="mx"><tr><th>Funcionário</th>${dias.map(d=>`<th>${d}<br><span class="mu">${DIAS[new Date(y,m-1,d).getDay()].slice(0,1)}</span></th>`).join('')}</tr>${nomes.map(n=>`<tr><td>${esc(n)}</td>${dias.map(d=>{const a=mp[n+'|'+d];const dt=new Date(y,m-1,d);return `<td class="${a?'':'f'} ${isFds(dt)?'w':''}">${a?a.sort().join('+'):'·'}</td>`}).join('')}</tr>`).join('')}</table></details>`;}
+/* versões */
+function snapKey(){return S.res.linhas.map(l=>[key(l.data)+'|'+l.t,l.a,l.ma?1:0,l.ea?1:0,l.ka?1:0]);}
+function salvarVersao(nome,auto){if(!S.res)return;const v=S.versoes[S.cfg.mes]=S.versoes[S.cfg.mes]||[],l=snapKey();
+  if(auto&&v.length&&v[v.length-1].auto&&JSON.stringify(v[v.length-1].l)===JSON.stringify(l))return;
+  v.push({nome:nome||('Versão '+(v.filter(x=>!x.auto).length+1)),data:new Date().toISOString(),auto:!!auto,l});
+  while(v.length>20){const ia=v.findIndex(x=>x.auto);v.splice(ia>=0?ia:0,1);}save();}
+function difVersao(vs){const cur={},old={};S.res.linhas.forEach(l=>cur[key(l.data)+'|'+l.t]=l.a);vs.l.forEach(x=>old[x[0]]=x[1]);
+  let d=0;new Set([...Object.keys(cur),...Object.keys(old)]).forEach(k=>{if(cur[k]!==old[k])d++;});return d;}
+function restaurarVersao(idx){const vs=(S.versoes[S.cfg.mes]||[])[idx];if(!vs||!S.res)return;
+  if(!confirm('Restaurar "'+vs.nome+'"? A escala atual será salva antes como versão automática.'))return;
+  salvarVersao('Automática (antes de restaurar)',true);
+  const [a,m]=S.cfg.mes.split('-').map(Number),L=esqueleto(a,m),mp={};vs.l.forEach(x=>mp[x[0]]=x);
+  L.forEach(l=>{const x=mp[key(l.data)+'|'+l.t];if(x){l.a=x[1];l.ma=!!x[2];l.ea=!!x[3];l.ka=!!x[4];}});
+  const r={linhas:L,titulo:S.res.titulo};atualizar(r);S.hist=[];S.pick=null;
+  r.toast={hard:nProb(r)>0,txt:'Versão "'+vs.nome+'" restaurada.'};S.res=r;guardar();view();}
+function vVersoes(){const v=S.versoes[S.cfg.mes]||[];
+  return `<div class="card tw noprint"><h2>Versões</h2><div class="row" style="margin-bottom:8px"><input id="vnome" type="text" placeholder="Nome da versão" maxlength="40"><button class="s" data-act="svver">Salvar versão</button><span class="mu">${v.length} de 20 neste mês</span></div>
+${v.length?`<table class="vt"><tr><th>Nome</th><th>Salva em</th><th>Difere da atual</th><th></th></tr>${v.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr><td>${esc(x.nome)}</td><td>${new Date(x.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${difVersao(x)} turno(s)</td><td><button class="s" data-vrest="${i}">Restaurar</button> <button class="s" data-vdel="${i}">Excluir</button></td></tr>`).join('')}</table>`:'<p class="mu">Nenhuma versão salva neste mês.</p>'}</div>`;}
+/* arrastar e soltar */
+const DRAG={on:false,from:null,sup:0};let TT=null;
+function dragMarcar(f){S.pick=f;SUGC={};document.querySelectorAll('[data-sw]').forEach(b=>{const [i,k]=b.dataset.sw.split(':').map(Number);b.classList.remove('sg0','sg1','sel');if(i===f.i&&k===f.k)b.classList.add('sel');else b.classList.add(sugest(i,k));});}
+function dragFim(){S.pick=null;DRAG.on=false;DRAG.from=null;document.querySelectorAll('[data-sw]').forEach(b=>b.classList.remove('sg0','sg1','sel','over'));}
+document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('[data-sw]');if(!b||S.trava)return;const [i,k]=b.dataset.sw.split(':').map(Number);DRAG.from={i,k};DRAG.on=true;if(e.dataTransfer){e.dataTransfer.setData('text/plain',b.dataset.sw);e.dataTransfer.effectAllowed='move';}setTimeout(()=>{if(DRAG.on)dragMarcar(DRAG.from);},0);});
+document.addEventListener('dragover',e=>{if(DRAG.on&&e.target.closest&&e.target.closest('[data-sw]'))e.preventDefault();});
+document.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-sw]');if(!DRAG.on||!b)return;e.preventDefault();const [i,k]=b.dataset.sw.split(':').map(Number),p=DRAG.from;dragFim();DRAG.sup=Date.now();if(p.i!==i||p.k!==k)editar(()=>trocar(p.i,p.k,i,k));else view();});
+document.addEventListener('dragend',()=>{DRAG.sup=Date.now();if(DRAG.on){dragFim();view();}});
+document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('[data-sw]');if(!b||S.trava||e.touches.length!==1)return;const t0=e.touches[0];TT={x:t0.clientX,y:t0.clientY,on:false};
+  TT.timer=setTimeout(()=>{if(!TT)return;TT.on=true;const [i,k]=b.dataset.sw.split(':').map(Number);DRAG.from={i,k};DRAG.on=true;dragMarcar(DRAG.from);if(navigator.vibrate)navigator.vibrate(30);},500);},{passive:true});
+document.addEventListener('touchmove',e=>{if(!TT)return;const t0=e.touches[0];if(!TT.on){if(Math.hypot(t0.clientX-TT.x,t0.clientY-TT.y)>10){clearTimeout(TT.timer);TT=null;}return;}
+  e.preventDefault();const el=document.elementFromPoint(t0.clientX,t0.clientY),b=el&&el.closest('[data-sw]');document.querySelectorAll('.pl.over').forEach(x=>x.classList.remove('over'));if(b)b.classList.add('over');},{passive:false});
+document.addEventListener('touchend',e=>{if(!TT)return;clearTimeout(TT.timer);const on=TT.on;TT=null;if(!on)return;e.preventDefault();const t0=e.changedTouches[0],el=document.elementFromPoint(t0.clientX,t0.clientY),b=el&&el.closest('[data-sw]'),p=DRAG.from;dragFim();DRAG.sup=Date.now();
+  if(b){const [i,k]=b.dataset.sw.split(':').map(Number);if(p.i!==i||p.k!==k){editar(()=>trocar(p.i,p.k,i,k));return;}}view();},{passive:false});
+document.addEventListener('touchcancel',()=>{if(TT){clearTimeout(TT.timer);if(TT.on){dragFim();view();}TT=null;}});
 const ACT={
-  ics(){const p=S.ver||'',txt=construirICS(p);if(txt.indexOf('BEGIN:VEVENT')<0){S.res.toast={hard:true,txt:'Não há plantões para exportar.'};view();return;}
+  icsOld(){const p=S.ver||'',txt=construirICS(p);if(txt.indexOf('BEGIN:VEVENT')<0){S.res.toast={hard:true,txt:'Não há plantões para exportar.'};view();return;}
     const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='plantoes-'+S.cfg.mes+(p?'-'+p.replace(/[^A-Za-z0-9]+/g,'_'):'')+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
     S.res.toast={hard:false,txt:'Arquivo .ics gerado'+(p?' para '+p:' com todos os plantões')+'. Abra-o para importar na agenda.'};view();},
   rmark(){const n=S.func[S.sel].nome.trim(),a=new Set(S.un[n]||[]);let d1=+document.getElementById('r1').value,d2=+document.getElementById('r2').value;if(d1>d2)[d1,d2]=[d2,d1];
@@ -489,8 +603,10 @@ const ACT={
   trava(){S.trava=!S.trava;if(S.trava)S.pick=null;view();},
   regerar(){regerarTrava()},fix(){corrigir()},teste(){autoteste()},
   undo(){const h=S.hist&&S.hist.pop();if(h){h.forEach((x,i)=>{const l=S.res.linhas[i];[l.a,l.b,l.ma,l.mb,l.ea,l.eb,l.ka,l.kb]=x;});atualizar(S.res);S.res.toast={hard:false,txt:'Última alteração desfeita.'};guardar();view();}},
-  print(){window.print()},
-  exp(){const d=JSON.stringify({v:2,cfg:S.cfg,func:S.func,un:S.un,fix:S.fix,hol:S.hol,prev:S.prev,pares:S.pares,saved:S.saved},null,1),u=URL.createObjectURL(new Blob([d],{type:'application/json'})),a=document.createElement('a');
+  print(){window.print()},pdf(){window.print()},
+  ics(){exportarICS()},xlsx(){exportarXLSX()},
+  svver(){const el=document.getElementById('vnome'),n=el&&el.value.trim();salvarVersao(n||'',false);S.res.toast={hard:false,txt:'Versão salva.'};view();},
+  exp(){const d=JSON.stringify({v:2,cfg:S.cfg,func:S.func,un:S.un,fix:S.fix,hol:S.hol,prev:S.prev,pares:S.pares,saved:S.saved,versoes:S.versoes},null,1),u=URL.createObjectURL(new Blob([d],{type:'application/json'})),a=document.createElement('a');
     a.href=u;a.download='escala-plantoes-'+S.cfg.mes+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
 };
 document.addEventListener('click',e=>{
@@ -508,7 +624,9 @@ document.addEventListener('click',e=>{
   else if(t.dataset.day){const n=S.func[S.sel].nome.trim();const a=new Set(S.un[n]||[]),k=t.dataset.day;
     if(hasD(parseISO(k))){const D=k+'|D',N=k+'|N';if(a.has(k)){a.delete(k);a.add(D);}else if(a.has(D)){a.delete(D);a.add(N);}else if(a.has(N))a.delete(N);else a.add(k);}
     else a.has(k)?a.delete(k):a.add(k);S.un[n]=[...a];save();view();}
-  else if(t.dataset.sw!==undefined){const [i,k]=t.dataset.sw.split(':').map(Number);
+  else if(t.dataset.vrest!==undefined){restaurarVersao(+t.dataset.vrest);}
+  else if(t.dataset.vdel!==undefined){const a=S.versoes[S.cfg.mes]||[];if(confirm('Excluir esta versão?')){a.splice(+t.dataset.vdel,1);save();view();}}
+  else if(t.dataset.sw!==undefined){if(Date.now()-DRAG.sup<400)return;const [i,k]=t.dataset.sw.split(':').map(Number);
     if(S.trava){const l=S.res.linhas[i],f=k?'kb':'ka';l[f]=!l[f];guardar();view();}
     else if(!S.pick){S.pick={i,k};view();}
     else{const p=S.pick;S.pick=null;if(p.i===i&&p.k===k)view();else editar(()=>trocar(p.i,p.k,i,k));}}
@@ -528,7 +646,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.prev!==undefined){if(t.value)S.prev[t.dataset.prev]=t.value;else delete S.prev[t.dataset.prev];save();}
   else if(t.id==='imp'){const f=t.files[0];if(!f)return;const rd=new FileReader();
     rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||!o.func)throw 0;if(!confirm('Importar substitui os dados atuais deste navegador. Continuar?'))return;
-      S=Object.assign(S,{cfg:Object.assign({hm:120,maxfs:1,pr:5,desc:12},o.cfg),func:o.func,un:o.un||{},fix:o.fix||{},hol:o.hol||{},prev:o.prev||{},pares:o.pares||[],saved:o.saved||{},sel:0});restaurar();save();view();}catch(_){alert('Arquivo inválido.');}};
+      S=Object.assign(S,{cfg:Object.assign({hm:120,maxfs:1,pr:5,desc:12},o.cfg),func:o.func,un:o.un||{},fix:o.fix||{},hol:o.hol||{},prev:o.prev||{},pares:o.pares||[],saved:o.saved||{},versoes:o.versoes||{},sel:0});restaurar();save();view();}catch(_){alert('Arquivo inválido.');}};
     rd.readAsText(f);t.value='';}
   else if(t.dataset.fx){const k=t.dataset.fx,i=+t.dataset.i,v=(S.fix[k]||['','']).slice();v[i]=t.value;if(v[0]&&v[0]===v[1])v[i]='';
     if(!v[0]&&!v[1])delete S.fix[k];else S.fix[k]=v;save();view();}});
