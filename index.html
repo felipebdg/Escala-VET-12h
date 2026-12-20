@@ -98,7 +98,7 @@ try{let r=localStorage.getItem(KEY);
   if(!r&&!localStorage.getItem(KEY+'-migrou')){const ant=localStorage.getItem('escala-plantoes-12x36-v1')||localStorage.getItem(KEY_ANTIGA);
     if(ant){localStorage.setItem(KEY+'-migrou','1');if(confirm('Encontrei dados salvos pela versão anterior desta escala (possivelmente misturados com outra ferramenta). Importar esses dados para a Escala de Plantões Veterinários?\n\nOK = importar · Cancelar = começar vazio')){r=ant;localStorage.setItem(KEY,ant);}}}
   if(r){const o=JSON.parse(r);if(o&&o.func)S=Object.assign(S,o,{res:null,erro:''});}}catch(e){}
-S.cfg=Object.assign({hm:120,maxfs:1,pr:5,desc:12},S.cfg);S.hol=S.hol||{};S.prev=S.prev||{};S.pares=S.pares||[];S.saved=S.saved||{};S.versoes=S.versoes||{};
+S.cfg=Object.assign({hm:120,maxfs:1,pr:5,desc:12},S.cfg);S.hol=S.hol||{};S.prev=S.prev||{};S.pares=S.pares||[];S.saved=S.saved||{};S.versoes=S.versoes||{};try{limparVersoes();}catch(e){S.versoes={};}
 if(!S.func.length)for(let i=1;i<=8;i++)S.func.push({nome:'Funcionario '+i,ativo:true,peso:1,horas:0});
 function save(){try{localStorage.setItem(KEY,JSON.stringify({cfg:S.cfg,func:S.func,un:S.un,sel:S.sel,tab:S.tab,fix:S.fix,hol:S.hol,prev:S.prev,pares:S.pares,saved:S.saved,versoes:S.versoes}));document.getElementById('saved').textContent='Salvo neste navegador';}catch(e){}}
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -206,6 +206,7 @@ function gerar(opts){
       if(tot<runBest-1e-9){runBest=tot;snap=[A[0].slice(),A[1].slice()];}
     }
     if(runBest<bestC){bestC=runBest;best=snap;}
+    if(opts.onrun)opts.onrun(run+1);
   }
   if(best){A[0].set(best[0]);A[1].set(best[1]);}
   const h=new Array(P).fill(0),pl=new Array(P).fill(0),pf=new Array(P).fill(0),ct=names.map(()=>[0,0,0,0,0,0,0]);
@@ -281,7 +282,8 @@ const hasD=d=>[0,6].includes(d.getDay())||((S.hol||{})[key(d)]!==undefined);
 const holNome=d=>S.hol[key(d)]||'Feriado';
 let SUGC={};
 function tabs(){const n=document.getElementById('tabs');n.innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}
-function view(){tabs();const v=document.getElementById('view');
+function view(){try{viewI();}catch(e){console.error(e);const v=document.getElementById('view');if(v)v.innerHTML='<div class="card msg"><b>Erro ao desenhar a tela:</b><br><pre style="white-space:pre-wrap">'+esc(String(e&&e.stack||e))+'</pre></div>';}}
+function viewI(){tabs();const v=document.getElementById('view');
   const m={equipe:vEquipe,indisp:vIndisp,feriados:vFeriados,manual:vManual,regras:vRegras,ferr:vFerr};
   v.innerHTML=(m[S.tab]||vEscala)();}
 function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mm=Math.floor((h+l-7*m+114)/31),dd=((h+l-7*m+114)%31)+1;return new Date(y,mm-1,dd)}
@@ -434,18 +436,23 @@ function gerarAsync(opts){return new Promise((res,rej)=>{
   const sync=()=>{try{res(gerar(opts))}catch(e){rej(e)}};
   if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL==='undefined')return sync();
   let w;try{
-    const src='let S;const DIAS='+JSON.stringify(DIAS)+';const WH='+WH+',WU='+WU+',WNP='+WNP+',WCON='+WCON+',WTRI='+WTRI+',WFAIR='+WFAIR+',WWE='+WWE+',WPAR='+WPAR+',WR='+WR+',WUN='+WUN+',WCAP='+WCAP+',WFC='+WFC+',WMF='+WMF+',WCAT='+WCAT+';\nconst key='+key+';const isFds='+isFds+';const hasD='+hasD+';const blocoFds='+blocoFds+';const parseISO='+parseISO+';\n'+rng+'\n'+gerar+'\nonmessage=e=>{S=e.data.S;try{postMessage({r:gerar(e.data.opts)})}catch(x){postMessage({err:String(x&&x.stack||x)})}};';
+    const src='let S;const DIAS='+JSON.stringify(DIAS)+';const WH='+WH+',WU='+WU+',WNP='+WNP+',WCON='+WCON+',WTRI='+WTRI+',WFAIR='+WFAIR+',WWE='+WWE+',WPAR='+WPAR+',WR='+WR+',WUN='+WUN+',WCAP='+WCAP+',WFC='+WFC+',WMF='+WMF+',WCAT='+WCAT+';\nconst key='+key+';const isFds='+isFds+';const hasD='+hasD+';const blocoFds='+blocoFds+';const parseISO='+parseISO+';\n'+rng+'\n'+gerar+'\nonmessage=e=>{postMessage({hb:1});S=e.data.S;try{const o=e.data.opts||{};o.onrun=n=>postMessage({prog:n});postMessage({r:gerar(o)})}catch(x){postMessage({err:String(x&&x.stack||x)})}};';
     w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
   }catch(e){return sync();}
-  const to=setTimeout(()=>{try{w.terminate()}catch(e){}rej(new Error('A geração demorou demais (mais de 40 s) e foi interrompida. Clique em Gerar escala novamente.'))},40000);
-  w.onmessage=ev=>{clearTimeout(to);w.terminate();ev.data.err?rej(new Error(ev.data.err)):res(ev.data.r)};
-  w.onerror=()=>{clearTimeout(to);w.terminate();sync()};
+  const t0g=Date.now();let vivo=false,fim=false;
+  const to=setTimeout(()=>{if(fim)return;fim=true;try{w.terminate()}catch(e){}rej(new Error('A geração demorou demais (mais de 40 s) e foi interrompida. Clique em Gerar escala novamente.'))},40000);
+  const hb=setTimeout(()=>{if(vivo||fim)return;fim=true;clearTimeout(to);try{w.terminate()}catch(e){}sync();},4000);
+  w.onmessage=ev=>{const d=ev.data||{};
+    if(d.hb){vivo=true;clearTimeout(hb);return;}
+    if(d.prog){const el=document.querySelector('.toast[role=status]');if(el)el.textContent='⏳ '+(S.busy||'Gerando…')+' tentativa '+d.prog+' · '+Math.round((Date.now()-t0g)/1000)+' s';return;}
+    if(fim)return;fim=true;clearTimeout(to);clearTimeout(hb);w.terminate();d.err?rej(new Error(d.err)):res(d.r)};
+  w.onerror=()=>{if(fim)return;fim=true;clearTimeout(to);clearTimeout(hb);try{w.terminate()}catch(e){}sync()};
   w.postMessage({S:{cfg:S.cfg,func:S.func,un:S.un,fix:S.fix,hol:S.hol,prev:S.prev,pares:S.pares},opts});});}
 const titulo=()=>{const [a,m]=S.cfg.mes.split('-').map(Number);return 'Escala de '+MESES[m-1]+' de '+a};
 const nUnc=r=>r.linhas.reduce((a,l)=>a+(l.a==='SEM COBERTURA'),0);
 const nProb=r=>r.conf.filter(c=>c.hard).length+nUnc(r);
 function mesclar(r,o,soTrava){r.linhas.forEach((l,i)=>{const x=o.linhas[i];[['a','ea','ka'],['b','eb','kb']].forEach(([n,e,k])=>{const same=l[n]===x[n]&&l[n]!=='SEM COBERTURA';l[e]=same&&(!soTrava||x[k])?x[e]:false;l[k]=same?x[k]:false;});});}
-async function rodarGerar(opts,msg,fn){if(S.res)salvarVersao('Automática (antes de gerar)',true);S.busy=msg;view();try{const r=await gerarAsync(opts);S.busy='';fn(r);}catch(e){S.busy='';S.erro='Falha ao gerar: '+(e&&e.message||e);}view();}
+async function rodarGerar(opts,msg,fn){try{if(S.res)salvarVersao('Automática (antes de gerar)',true);}catch(e){console.error(e);}S.busy=msg;view();try{const r=await gerarAsync(opts);S.busy='';fn(r);}catch(e){S.busy='';S.erro='Falha ao gerar: '+(e&&e.message||e);}view();}
 async function corrigir(){const r0=S.res;S.hist=S.hist||[];const antes=nProb(r0);
   if(!antes){r0.toast={hard:false,txt:'Não há conflitos nem turnos descobertos para corrigir.'};view();return;}
   S.busy='Corrigindo conflitos…';view();let melhor=null,mc=antes;
@@ -482,6 +489,8 @@ function construirICS(pessoa){
   out.push('END:VCALENDAR');return out.map(fold).join('\r\n')+'\r\n';}
 
 /* ---------- Novidades: ZIP, exportações, diagnóstico, versões, arrastar ---------- */
+window.addEventListener('unhandledrejection',ev=>{S.busy='';S.erro='Erro inesperado: '+String(ev.reason&&ev.reason.message||ev.reason);view();});
+window.addEventListener('error',ev=>{if(S.busy){S.busy='';S.erro='Erro: '+ev.message;view();}});
 const FINE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
 const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
@@ -561,20 +570,21 @@ function matriz(r){const [y,m]=S.cfg.mes.split('-').map(Number),total=new Date(y
   return `<details class="card tw noprint"><summary><b>Por funcionário</b></summary><table class="mx"><tr><th>Funcionário</th>${dias.map(d=>`<th>${d}<br><span class="mu">${DIAS[new Date(y,m-1,d).getDay()].slice(0,1)}</span></th>`).join('')}</tr>${nomes.map(n=>`<tr><td>${esc(n)}</td>${dias.map(d=>{const a=mp[n+'|'+d];const dt=new Date(y,m-1,d);return `<td class="${a?'':'f'} ${isFds(dt)?'w':''}">${a?a.sort().join('+'):'·'}</td>`}).join('')}</tr>`).join('')}</table></details>`;}
 /* versões */
 function snapKey(){return S.res.linhas.map(l=>[key(l.data)+'|'+l.t,l.a,l.ma?1:0,l.ea?1:0,l.ka?1:0]);}
-function salvarVersao(nome,auto){if(!S.res)return;const v=S.versoes[S.cfg.mes]=S.versoes[S.cfg.mes]||[],l=snapKey();
+function salvarVersao(nome,auto){if(!S.res)return;limparVersoes();const v=S.versoes[S.cfg.mes]=S.versoes[S.cfg.mes]||[],l=snapKey();
   if(auto&&v.length&&v[v.length-1].auto&&JSON.stringify(v[v.length-1].l)===JSON.stringify(l))return;
   v.push({nome:nome||('Versão '+(v.filter(x=>!x.auto).length+1)),data:new Date().toISOString(),auto:!!auto,l});
   while(v.length>20){const ia=v.findIndex(x=>x.auto);v.splice(ia>=0?ia:0,1);}save();}
-function difVersao(vs){const cur={},old={};S.res.linhas.forEach(l=>cur[key(l.data)+'|'+l.t]=l.a);vs.l.forEach(x=>old[x[0]]=x[1]);
+function limparVersoes(){const o=S.versoes&&typeof S.versoes==='object'&&!Array.isArray(S.versoes)?S.versoes:{};Object.keys(o).forEach(k=>{o[k]=Array.isArray(o[k])?o[k].filter(v=>v&&Array.isArray(v.l)&&v.l.every(x=>Array.isArray(x)&&typeof x[0]==='string')):[];});S.versoes=o;}
+function difVersao(vs){if(!vs||!Array.isArray(vs.l))return 0;const cur={},old={};S.res.linhas.forEach(l=>cur[key(l.data)+'|'+l.t]=l.a);vs.l.forEach(x=>old[x[0]]=x[1]);
   let d=0;new Set([...Object.keys(cur),...Object.keys(old)]).forEach(k=>{if(cur[k]!==old[k])d++;});return d;}
-function restaurarVersao(idx){const vs=(S.versoes[S.cfg.mes]||[])[idx];if(!vs||!S.res)return;
+function restaurarVersao(idx){limparVersoes();const vs=(S.versoes[S.cfg.mes]||[])[idx];if(!vs||!S.res)return;
   if(!confirm('Restaurar "'+vs.nome+'"? A escala atual será salva antes como versão automática.'))return;
   salvarVersao('Automática (antes de restaurar)',true);
   const [a,m]=S.cfg.mes.split('-').map(Number),L=esqueleto(a,m),mp={};vs.l.forEach(x=>mp[x[0]]=x);
   L.forEach(l=>{const x=mp[key(l.data)+'|'+l.t];if(x){l.a=x[1];l.ma=!!x[2];l.ea=!!x[3];l.ka=!!x[4];}});
   const r={linhas:L,titulo:S.res.titulo};atualizar(r);S.hist=[];S.pick=null;
   r.toast={hard:nProb(r)>0,txt:'Versão "'+vs.nome+'" restaurada.'};S.res=r;guardar();view();}
-function vVersoes(){const v=S.versoes[S.cfg.mes]||[];
+function vVersoes(){limparVersoes();const v=S.versoes[S.cfg.mes]||[];
   return `<div class="card tw noprint"><h2>Versões</h2><div class="row" style="margin-bottom:8px"><input id="vnome" type="text" placeholder="Nome da versão" maxlength="40"><button class="s" data-act="svver">Salvar versão</button><span class="mu">${v.length} de 20 neste mês</span></div>
 ${v.length?`<table class="vt"><tr><th>Nome</th><th>Salva em</th><th>Difere da atual</th><th></th></tr>${v.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr><td>${esc(x.nome)}</td><td>${new Date(x.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${difVersao(x)} turno(s)</td><td><button class="s" data-vrest="${i}">Restaurar</button> <button class="s" data-vdel="${i}">Excluir</button></td></tr>`).join('')}</table>`:'<p class="mu">Nenhuma versão salva neste mês.</p>'}</div>`;}
 /* arrastar e soltar */
@@ -632,7 +642,7 @@ document.addEventListener('click',e=>{
     if(hasD(parseISO(k))){const D=k+'|D',N=k+'|N';if(a.has(k)){a.delete(k);a.add(D);}else if(a.has(D)){a.delete(D);a.add(N);}else if(a.has(N))a.delete(N);else a.add(k);}
     else a.has(k)?a.delete(k):a.add(k);S.un[n]=[...a];save();view();}
   else if(t.dataset.vrest!==undefined){restaurarVersao(+t.dataset.vrest);}
-  else if(t.dataset.vdel!==undefined){const a=S.versoes[S.cfg.mes]||[];if(confirm('Excluir esta versão?')){a.splice(+t.dataset.vdel,1);save();view();}}
+  else if(t.dataset.vdel!==undefined){limparVersoes();const a=S.versoes[S.cfg.mes]||[];if(confirm('Excluir esta versão?')){a.splice(+t.dataset.vdel,1);save();view();}}
   else if(t.dataset.sw!==undefined){if(Date.now()-DRAG.sup<400)return;const [i,k]=t.dataset.sw.split(':').map(Number);
     if(S.trava){const l=S.res.linhas[i],f=k?'kb':'ka';l[f]=!l[f];guardar();view();}
     else if(!S.pick){S.pick={i,k};view();}
@@ -653,7 +663,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.prev!==undefined){if(t.value)S.prev[t.dataset.prev]=t.value;else delete S.prev[t.dataset.prev];save();}
   else if(t.id==='imp'){const f=t.files[0];if(!f)return;const rd=new FileReader();
     rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||!o.func)throw 0;if(o.app&&o.app!==APP_ID){alert('Este backup é de outra ferramenta ('+o.app+') e não pode ser importado aqui.');return;}if(!confirm('Importar substitui os dados atuais deste navegador. Continuar?'))return;
-      S=Object.assign(S,{cfg:Object.assign({hm:120,maxfs:1,pr:5,desc:12},o.cfg),func:o.func,un:o.un||{},fix:o.fix||{},hol:o.hol||{},prev:o.prev||{},pares:o.pares||[],saved:o.saved||{},versoes:o.versoes||{},sel:0});restaurar();save();view();}catch(_){alert('Arquivo inválido.');}};
+      S=Object.assign(S,{cfg:Object.assign({hm:120,maxfs:1,pr:5,desc:12},o.cfg),func:o.func,un:o.un||{},fix:o.fix||{},hol:o.hol||{},prev:o.prev||{},pares:o.pares||[],saved:o.saved||{},versoes:o.versoes||{},sel:0});limparVersoes();restaurar();save();view();}catch(_){alert('Arquivo inválido.');}};
     rd.readAsText(f);t.value='';}
   else if(t.dataset.fx){const k=t.dataset.fx,i=+t.dataset.i,v=(S.fix[k]||['','']).slice();v[i]=t.value;if(v[0]&&v[0]===v[1])v[i]='';
     if(!v[0]&&!v[1])delete S.fix[k];else S.fix[k]=v;save();view();}});
