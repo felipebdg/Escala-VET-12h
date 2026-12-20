@@ -71,10 +71,17 @@ button.pl:hover{background:var(--ac2)}
 button[aria-pressed=true].s{background:var(--ac2);color:var(--ac);border-color:var(--ac)}
 button:disabled{opacity:.45;cursor:default}
 :root{--hl:#e6dcff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hl:#41306b}}:root[data-theme="dark"]{--hl:#41306b}
-@page{size:A4 landscape;margin:10mm}
+@page{size:A4 landscape;margin:8mm}
 .pl{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pl.over{outline:2px dashed var(--ac);outline-offset:1px}.fol{font-size:12.5px}
 .vt td,.vt th{padding:5px 8px}.dg li{margin:4px 0}.mx td,.mx th{padding:3px 5px;text-align:center;font-size:12px}.mx td.f{color:var(--mu)}.mx td.w{background:var(--wk)}.mx th:first-child,.mx td:first-child{text-align:left;position:sticky;left:0;background:var(--sf)}
-@media print{html:root:root:root{color-scheme:light;--bg:#fff;--sf:#fff;--tx:#000;--mu:#444;--ln:#bbb;--ac:#1f4e78;--ac2:#e4edf6;--wk:#fff4dc;--hl:#e6dcf5;--bad:#b3261e;--badbg:#fdeceb;--ok:#1d6b3a}header,nav,.noprint,.toast,select,details>summary{display:none!important}body{background:#fff}.card{border:0;padding:4px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{html:root:root:root{color-scheme:light;--bg:#fff;--sf:#fff;--tx:#000;--mu:#444;--ln:#bbb;--ac:#1f4e78;--ac2:#e4edf6;--wk:#fff4dc;--hl:#e6dcf5;--bad:#b3261e;--badbg:#fdeceb;--ok:#1d6b3a}header,nav,.noprint,.toast,select,details>summary{display:none!important}html,body{height:auto}body{background:#fff;font-size:10px;line-height:1.25}main{max-width:none;padding:0;margin:0}
+h2{font-size:14px;margin:0 0 3px}.card{border:0;padding:0;margin:0 0 4px}p.tag{margin:2px 0;font-size:10px}
+.chips{gap:3px}.chip{padding:1px 6px;font-size:8px;border-radius:4px;line-height:1.2}.chip b{display:inline;font-size:9px}.chip .bar{display:none}
+.cal{gap:3px;margin:0;break-inside:avoid;page-break-inside:avoid}.hd{font-size:9px}
+.cd{padding:3px 5px;gap:3px;border-radius:5px;min-height:22mm;break-inside:avoid;page-break-inside:avoid}.dn b{font-size:11px}.dw{display:none}
+.hn{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:75%}
+.pl{font-size:10px;line-height:1.25;padding:0 2px}.sh i{font-size:8px;padding:0 3px}.shs{gap:4px}.fol{font-size:9px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -384,7 +391,7 @@ function distFds(r){
   const ix=todas.map((_,i)=>i).filter(i=>i<5||tot[i]>0),cats=ix.map(i=>todas[i]);
   const mx=todas.map((_,i)=>Math.max(...r.resumo.map(x=>(x.ct||[])[i]||0))),mn=todas.map((_,i)=>Math.min(...r.resumo.map(x=>(x.ct||[])[i]||0)));
   const just=ix.every(i=>mx[i]-mn[i]<=1);
-  return `<div class="card tw"><h2>Turnos de fim de semana por pessoa</h2><p class="${just?'ok':'no'} tag">${just?'Distribuição justa: diferença de no máximo 1 turno entre as pessoas em cada tipo.':'Distribuição desigual em algum tipo de turno (diferença maior que 1).'}</p>
+  return `<div class="card tw noprint"><h2>Turnos de fim de semana por pessoa</h2><p class="${just?'ok':'no'} tag">${just?'Distribuição justa: diferença de no máximo 1 turno entre as pessoas em cada tipo.':'Distribuição desigual em algum tipo de turno (diferença maior que 1).'}</p>
 <table><tr><th>Pessoa</th>${cats.map(c=>`<th>${c}</th>`).join('')}<th>Total</th></tr>
 ${r.resumo.map(x=>`<tr><td><b style="border-left:4px solid ${cor(x.n)};padding-left:6px">${esc(x.n)}</b></td>${ix.map(i=>{const v=(x.ct||[])[i]||0;return `<td class="${mx[i]-mn[i]>1&&(v===mx[i]||v===mn[i])?'no':''}">${v}</td>`}).join('')}<td>${ix.reduce((a,i)=>a+((x.ct||[])[i]||0),0)}</td></tr>`).join('')}
 <tr><th>Total</th>${ix.map(i=>`<th>${tot[i]}</th>`).join('')}<th>${ix.reduce((a,i)=>a+tot[i],0)}</th></tr></table></div>`}
@@ -588,6 +595,8 @@ function vVersoes(){limparVersoes();const v=S.versoes[S.cfg.mes]||[];
   return `<div class="card tw noprint"><h2>Versões</h2><div class="row" style="margin-bottom:8px"><input id="vnome" type="text" placeholder="Nome da versão" maxlength="40"><button class="s" data-act="svver">Salvar versão</button><span class="mu">${v.length} de 20 neste mês</span></div>
 ${v.length?`<table class="vt"><tr><th>Nome</th><th>Salva em</th><th>Difere da atual</th><th></th></tr>${v.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr><td>${esc(x.nome)}</td><td>${new Date(x.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${difVersao(x)} turno(s)</td><td><button class="s" data-vrest="${i}">Restaurar</button> <button class="s" data-vdel="${i}">Excluir</button></td></tr>`).join('')}</table>`:'<p class="mu">Nenhuma versão salva neste mês.</p>'}</div>`;}
 /* arrastar e soltar */
+function imprimir(){if(S.modo==='tab'){S._modoAntes='tab';S.modo='cal';view();}window.print();}
+window.addEventListener('afterprint',()=>{if(S._modoAntes){S.modo=S._modoAntes;S._modoAntes=null;view();}});
 const DRAG={on:false,from:null,sup:0};let TT=null;
 function dragMarcar(f){S.pick=f;SUGC={};document.querySelectorAll('[data-sw]').forEach(b=>{const [i,k]=b.dataset.sw.split(':').map(Number);b.classList.remove('sg0','sg1','sel');if(i===f.i&&k===f.k)b.classList.add('sel');else b.classList.add(sugest(i,k));});}
 function dragFim(){S.pick=null;DRAG.on=false;DRAG.from=null;document.querySelectorAll('[data-sw]').forEach(b=>b.classList.remove('sg0','sg1','sel','over'));}
@@ -620,7 +629,7 @@ const ACT={
   trava(){S.trava=!S.trava;if(S.trava)S.pick=null;view();},
   regerar(){regerarTrava()},fix(){corrigir()},teste(){autoteste()},
   undo(){const h=S.hist&&S.hist.pop();if(h){h.forEach((x,i)=>{const l=S.res.linhas[i];[l.a,l.b,l.ma,l.mb,l.ea,l.eb,l.ka,l.kb]=x;});atualizar(S.res);S.res.toast={hard:false,txt:'Última alteração desfeita.'};guardar();view();}},
-  print(){window.print()},pdf(){window.print()},
+  print(){imprimir()},pdf(){imprimir()},
   ics(){exportarICS()},xlsx(){exportarXLSX()},
   svver(){const el=document.getElementById('vnome'),n=el&&el.value.trim();salvarVersao(n||'',false);S.res.toast={hard:false,txt:'Versão salva.'};view();},
   exp(){const d=JSON.stringify({app:APP_ID,v:2,cfg:S.cfg,func:S.func,un:S.un,fix:S.fix,hol:S.hol,prev:S.prev,pares:S.pares,saved:S.saved,versoes:S.versoes},null,1),u=URL.createObjectURL(new Blob([d],{type:'application/json'})),a=document.createElement('a');
